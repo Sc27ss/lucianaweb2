@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuarios que Sigues - Instagram</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 12px 32px rgba(44, 62, 80, 0.12);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8E9EAB 0%, #EFEFBB 100%);
+            padding: 32px 28px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            left: -30px;
+            width: 180px;
+            height: 180px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #2D3748;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header p {
+            font-size: 1rem;
+            color: #4A5568;
+            font-weight: 400;
+            position: relative;
+            z-index: 2;
+        }
+
+        .username-highlight {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 6px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 12px;
+            font-weight: 600;
+            color: #2D3748;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 2;
+        }
+
+        .users-container {
+            padding: 24px;
+            max-height: 480px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .users-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .users-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .users-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #A0BCCD 0%, #C9D6DF 100%);
+            border-radius: 3px;
+            transition: background 0.3s ease;
+        }
+
+        .users-container::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #8E9EAB 0%, #A0BCCD 100%);
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            background: #F8FAFC;
+            border-radius: 18px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 1px solid #E2E8F0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-item:hover {
+            background: #EDF2F7;
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(142, 158, 171, 0.15);
+            border-color: #CBD5E0;
+        }
+
+        .user-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(180deg, #4F7CAC 0%, #A0BCCD 100%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .user-item:hover::before {
+            opacity: 1;
+        }
+
+        .user-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #4F7CAC 0%, #A0BCCD 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            color: white;
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(79, 122, 172, 0.3);
+        }
+
+        .user-name {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #2D3748;
+            flex: 1;
+            word-break: break-all;
+            line-height: 1.4;
+        }
+
+        .user-name:hover {
+            color: #4F7CAC;
+        }
+
+        .arrow-container {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #E2E8F0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+        }
+
+        .user-item:hover .arrow-container {
+            background: #4F7CAC;
+            transform: rotate(45deg);
+        }
+
+        .arrow-icon {
+            color: #718096;
+            font-size: 14px;
+            transition: all 0.25s ease;
+        }
+
+        .user-item:hover .arrow-icon {
+            color: white;
+            transform: rotate(-45deg);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px 24px;
+            background: #F8FAFC;
+            border-top: 1px solid #E2E8F0;
+            color: #718096;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .footer a {
+            color: #4F7CAC;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .footer a:hover {
+            color: #2D3748;
+            text-decoration: underline;
+        }
+
+        .total-count {
+            background: #EDF2F7;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            color: #4A5568;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 20px;
+            }
+            
+            .header {
+                padding: 24px 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .users-container {
+                padding: 20px 16px;
+                max-height: 420px;
+            }
+            
+            .user-item {
+                padding: 14px 16px;
+            }
+            
+            .user-name {
+                font-size: 1rem;
+            }
+            
+            .footer {
+                padding: 16px 20px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Usuarios que Sigues</h1>
+            <p>pero no te siguen de vuelta</p>
+            <div class="username-highlight">Luciana</div>
+            <div class="total-count">Total: 58 usuarios</div>
+        </div>
+        
+        <div class="users-container" id="usersList">
+            <!-- Los usuarios se generarán aquí dinámicamente -->
+        </div>
+        
+        <div class="footer">
+            Desarrollado por <a href="https://instagram.com/santiago_carvajal" target="_blank">Santiago Carvajal</a>
+        </div>
+    </div>
+
+    <script>
+        const users = [
+            "011__aria",
+            "019__.sossa",
+            "0379274392737_",
+            "07___santi_",
+            "099_seb",
+            "09__tjr",
+            "11__aristizabal",
+            "11_betancur",
+            "23____js",
+            "23mariam11",
+            "27____mva",
+            "66.mattt",
+            "_0201025_",
+            "__110513._",
+            "_mmcastro.11",
+            "agusgpgol",
+            "alezoxs",
+            "amp_anto_",
+            "angelbrtss",
+            "blessd",
+            "clubdeportivoraptors8",
+            "clutch_fn05",
+            "cristiano",
+            "cyrus__dp",
+            "dianisgb",
+            "e.cardona10",
+            "estebanq__27",
+            "feeer.",
+            "fernando.florez19",
+            "g_jaramillx",
+            "georginagio",
+            "gomez_ogz",
+            "hogwarts_my_always",
+            "isaac.__cr",
+            "itz._tmss_",
+            "j__mesa016",
+            "jf__________07",
+            "jm___p07",
+            "karinagarciaoficiall",
+            "krisrofficial",
+            "leja_017",
+            "lu__jimenez_",
+            "luc1ansg",
+            "lucipvtt___01",
+            "md__503_",
+            "n.galindo_",
+            "quinteroo_026",
+            "s__0rtiz",
+            "s_acevedo67",
+            "saiz_munoz",
+            "samuuvj___",
+            "simonosoriol",
+            "sindyecheverry",
+            "sizu_oficial_",
+            "smy__1212",
+            "sofijaramillo76",
+            "ss_mrin_",
+            "tomascatano_10",
+            "viole__088",
+            "yanblockpr__"
+        ];
+
+        const usersList = document.getElementById('usersList');
+
+        users.forEach(username => {
+            const userItem = document.createElement('div');
+            userItem.className = 'user-item';
+            userItem.onclick = () => {
+                // Intentar abrir en la aplicación de Instagram primero
+                const instagramAppUrl = `instagram://user?username=${username}`;
+                const instagramWebUrl = `https://instagram.com/${username}`;
+                
+                // Crear un iframe oculto para intentar abrir la app
+                const iframe = document.createElement('iframe');
+                iframe.style.display = 'none';
+                iframe.src = instagramAppUrl;
+                document.body.appendChild(iframe);
+                
+                // Si la app no se abre en 1 segundo, redirigir a la web
+                setTimeout(() => {
+                    window.location.href = instagramWebUrl;
+                    document.body.removeChild(iframe);
+                }, 1000);
+            };
+            
+            userItem.innerHTML = `
+                <div class="user-icon">
+                    <i class="fab fa-instagram"></i>
+                </div>
+                <div class="user-name">@${username}</div>
+                <div class="arrow-container">
+                    <i class="fas fa-arrow-right arrow-icon"></i>
+                </div>
+            `;
+            
+            usersList.appendChild(userItem);
+        });
+    </script>
+</body>
+</html>
+
+
+
